@@ -1,6 +1,6 @@
 /* Jadłospis: pliki aplikacji zapisane w pamięci urządzenia, żeby działała bez internetu.
    Zmień numer wersji przy każdej aktualizacji plików. */
-const CACHE = "jadlospis-v1";
+const CACHE = "jadlospis-v2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png", "./fonts/Caveat.ttf", "./fonts/Signika.ttf"];
 
 self.addEventListener("install", e => {

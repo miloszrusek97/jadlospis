@@ -221,6 +221,30 @@ table.ing{width:100%;border-collapse:collapse;font-size:.9rem}
 .foot p{margin:0 0 .4rem}
 .print-meals{display:none}
 .top{position:relative}
+.top-actions{float:right;display:flex;flex-wrap:wrap;gap:.5rem;margin:.35rem 0 .75rem 1rem}
+.menu-btn{width:100%;margin:.8rem 0 0}
+.menu-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin:0 0 .5rem}
+.menu-acts{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem}
+.mday h3{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2rem 1rem;font-size:1.1rem;font-weight:600;margin:1.4rem 0 .4rem;padding-bottom:.3rem;border-bottom:2px solid var(--banner)}
+.mday-sum{font-size:.85rem;font-weight:400;color:var(--muted)}
+.mday-sum .who,.mi-p .who{font-weight:600}
+.mday-sum .who.S,.mi-p .who.S{color:var(--sandra)} .mday-sum .who.M,.mi-p .who.M{color:var(--milosz)}
+.mi{border-bottom:1px solid var(--line)}
+.mi summary{display:grid;grid-template-columns:6.5rem 2.4rem minmax(0,1fr) auto;align-items:baseline;gap:.2rem .6rem;padding:.6rem 0;cursor:pointer;list-style:none}
+.mi summary::-webkit-details-marker{display:none}
+.mi summary:hover .mi-title{color:var(--focus)}
+.mi-type{font-size:.82rem;color:var(--muted)}
+.mi-num{font-family:var(--hand);font-weight:700;font-size:1.45rem;line-height:1;color:var(--pen);text-align:center}
+.mi-title{font-weight:500}
+.mi-kcal{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.1rem .7rem;font-size:.84rem;color:var(--muted);white-space:nowrap}
+.mi[open] .mi-title{font-weight:600}
+.mi-detail{grid-column:auto;padding:.2rem 0 1rem}
+@media (max-width:640px){
+  .mi summary{grid-template-columns:2.2rem minmax(0,1fr)}
+  .mi-type{grid-column:2;order:-1}
+  .mi-num{grid-row:1 / span 2}
+  .mi-kcal{grid-column:2;justify-content:flex-start}
+}
 .add-btn{float:right;margin:.35rem 0 .75rem 1rem}
 .pl .own{font-size:.75rem;padding:0 .35rem;border-radius:4px;background:var(--both-soft);color:var(--ink)}
 .dlg{width:min(940px,calc(100vw - 1.5rem));max-height:calc(100vh - 1.5rem);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);overflow:auto}
@@ -286,7 +310,7 @@ table.ing{width:100%;border-collapse:collapse;font-size:.9rem}
 .who-tag.S{color:var(--sandra)} .who-tag.M{color:var(--milosz)}
 .file-btn{position:relative;overflow:hidden}
 .file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
-@media (max-width:640px){ .add-btn{float:none;margin:0 0 .8rem} }
+@media (max-width:640px){ .add-btn,.top-actions{float:none;margin:0 0 .8rem} }
 .undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:.9rem;background:var(--banner);color:var(--banner-ink);font-size:.92rem;padding:.5rem .55rem .5rem 1rem;border-radius:10px;box-shadow:0 6px 18px rgba(15,30,50,.3);white-space:nowrap}
 .undo .btn{background:transparent;color:var(--banner-ink);border-color:rgba(255,255,255,.55);padding:.3rem .75rem}
 .undo .btn:hover{border-color:var(--banner-ink)}
@@ -325,13 +349,25 @@ table.ing{width:100%;border-collapse:collapse;font-size:.9rem}
   .grp{break-inside:avoid}
   #list.filtering .it:not(.hit),#list.filtering .grp.nohit{display:none!important}
   #list.filtering .it.hit{background:none!important;margin:0!important;padding:.18rem 0!important}
+  html.print-menu .wrap,html.print-menu .fab,html.print-menu #addDlg{display:none!important}
+  html.print-menu #menuDlg{display:block!important;position:static;width:auto;max-height:none;overflow:visible;border:0;margin:0;padding:0}
+  html.print-menu #menuDlg::backdrop{background:none}
+  html.print-menu .menu-tools,html.print-menu #menuDlg .x{display:none!important}
+  html.print-menu #menuDlg .dlg-head{position:static;padding:0 0 .5rem}
+  html.print-menu #menuDlg .dlg-body{padding:0}
+  html.print-menu .mday{break-inside:auto}
+  html.print-menu .mi{break-inside:avoid}
+  html.print-menu .mi summary{padding:.35rem 0}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <button class="btn add-btn" type="button" data-a="open">Dodaj przepisy</button>
+    <div class="top-actions">
+      <button class="btn primary" type="button" data-act="menu" id="menuTopBtn">Pokaż jadłospis</button>
+      <button class="btn" type="button" data-a="open">Dodaj przepisy</button>
+    </div>
     <h1>Jadłospis i lista zakupów</h1>
     <p id="lead">Przy każdym przepisie zaznacz, kto go je, i wybierz dni tygodnia. Produkty z wybranych przepisów, w gramaturach z jadłospisu każdej osoby, zsumują się w liście zakupów razem z dniami, w które będą potrzebne.</p>
   </header>
@@ -364,6 +400,7 @@ table.ing{width:100%;border-collapse:collapse;font-size:.9rem}
       <p class="sum" id="sum" aria-live="polite"></p>
       <p class="print-meals" id="printMeals"></p>
       <div class="plan" id="plan"></div>
+      <button class="btn menu-btn" type="button" data-act="menu" id="menuBtn" hidden>Pokaż jadłospis na tydzień</button>
       <div class="lists" id="lists" role="group" aria-label="Listy zakupów" hidden></div>
       <div class="trip" id="trip" hidden>
         <label>Dzień zakupów <select id="tripDay"></select></label>
@@ -393,6 +430,27 @@ table.ing{width:100%;border-collapse:collapse;font-size:.9rem}
   </div>
 </div>
 <div class="undo" id="undo" role="status" hidden><span id="undoMsg"></span><button class="btn" type="button" data-act="undo">Cofnij</button></div>
+<dialog class="dlg menu-dlg" id="menuDlg" aria-labelledby="menuTitle">
+  <div class="dlg-head">
+    <h2 id="menuTitle">Jadłospis na tydzień</h2>
+    <button type="button" class="x" data-act="menuClose" aria-label="Zamknij">×</button>
+  </div>
+  <div class="dlg-body">
+    <div class="menu-tools">
+      <div class="pick" id="menuWho" role="group" aria-label="Czyj jadłospis pokazać">
+        <button type="button" class="pk" data-act="menuWho" data-mwho="all" data-who="B" aria-pressed="true"><span class="dots"><i class="dot S"></i><i class="dot M"></i></span>Obydwoje</button>
+        <button type="button" class="pk" data-act="menuWho" data-mwho="S" data-who="S" aria-pressed="false"><i class="dot S"></i><span class="mw-S"></span></button>
+        <button type="button" class="pk" data-act="menuWho" data-mwho="M" data-who="M" aria-pressed="false"><i class="dot M"></i><span class="mw-M"></span></button>
+      </div>
+      <div class="menu-acts">
+        <button type="button" class="linkbtn" data-act="menuOpenAll">Rozwiń wszystkie</button>
+        <button type="button" class="linkbtn" data-act="menuCloseAll">Zwiń wszystkie</button>
+        <button type="button" class="btn" data-act="menuPrint">Drukuj jadłospis</button>
+      </div>
+    </div>
+    <div id="menuBody"></div>
+  </div>
+</dialog>
 <dialog class="dlg" id="addDlg" aria-labelledby="dlgTitle">
   <div class="dlg-head">
     <h2 id="dlgTitle">Dodaj przepisy</h2>
@@ -990,8 +1048,8 @@ function mealRow(d){
   <div class="detail" id="d${d.n}" hidden></div>
 </article>`;
 }
-function detailHTML(d){
-  const ps = variants(d);
+function detailHTML(d, only){
+  const ps = only ? variants(d).filter(p => only.includes(p)) : variants(d);
   const order = [], rows = new Map();
   for (const p of ps) for (const [prod, g, meas] of d[p].i) {
     if (!rows.has(prod)) { rows.set(prod, {}); order.push(prod); }
@@ -1014,15 +1072,93 @@ function detailHTML(d){
   for (const p of ps) if (d[p].warn) notes.push(`<p class="warn">${esc(d[p].warn)}</p>`);
 
   const rec = [];
+  if (ps.length === 1 && ps[0] === "M" && d.S) {
+    rec.push(`<p>${esc(d.M.r || d.S.r)}</p>`);
+    if (!d.M.r && d.M.rx) rec.push(`<p><b class="M">Dodatkowo:</b> ${esc(d.M.rx)}</p>`);
+  } else {
   const main = d.S ? d.S.r : d.M.r;
   rec.push(`<p>${esc(main)}</p>`);
-  if (d.S && d.M) {
+  if (ps.length > 1 && d.S && d.M) {
     if (d.M.r) rec.push(`<p><b class="M">Wersja ${PEOPLE.M.gen}:</b> ${esc(d.M.r)}</p>`);
     else if (d.M.rx) rec.push(`<p><b class="M">${PEOPLE.M.name} dodatkowo:</b> ${esc(d.M.rx)}</p>`);
+  }
   }
   return `<div><h4>Składniki</h4>${notes.join("")}<table class="ing">${head}<tbody>${body}</tbody></table></div>
   <div class="recipe"><h4>Przygotowanie${d.p ? ` (${d.p} min)` : ""}</h4>${rec.join("")}</div>`;
 }
+/* ---------- jadłospis tygodnia (tylko wybrane posiłki) ---------- */
+const menuState = { who:"all" };
+const TYPE_ORDER = Object.keys(TYPES);
+function menuPicks(){
+  const out = [];
+  for (const d of DISHES) {
+    const who = state.sel[d.n];
+    if (!who) continue;
+    let ps = (who === "B" ? ["S","M"] : [who]).filter(p => d[p]);
+    if (menuState.who !== "all") ps = ps.filter(p => p === menuState.who);
+    if (ps.length) out.push({ d, who, ps, days: state.days[d.n] || [] });
+  }
+  return out;
+}
+function menuItemHTML(x, key){
+  const d = x.d;
+  const lines = x.ps.map(p => `<span class="mi-p"><span class="who ${p}">${PEOPLE[p].name}</span> ${d[p].e} kcal</span>`).join("");
+  return `<details class="mi" data-key="${key}">
+    <summary>
+      <span class="mi-type">${TYPES[d.c]}</span>
+      <span class="mi-num">${d.n}</span>
+      <span class="mi-title">${esc(d.t)}</span>
+      <span class="mi-kcal">${lines}</span>
+    </summary>
+    <div class="detail mi-detail">${detailHTML(d, x.ps)}</div>
+  </details>`;
+}
+function daySum(list){
+  const sum = { S:0, M:0 }, has = { S:false, M:false };
+  for (const x of list) for (const p of x.ps) { sum[p] += x.d[p].e; has[p] = true; }
+  return ["S","M"].filter(p => has[p]).map(p => `<span class="who ${p}">${PEOPLE[p].name}</span> ${Math.round(sum[p])} kcal`).join(", ");
+}
+function renderMenu(){
+  const picks = menuPicks();
+  document.querySelectorAll("#menuWho .pk").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mwho === menuState.who)));
+  const body = $("#menuBody");
+  if (!picks.length) {
+    body.innerHTML = `<p class="empty">${Object.keys(state.sel).length ? `${PEOPLE[menuState.who] ? PEOPLE[menuState.who].name + " nie ma" : "Nie ma"} wybranych posiłków. Zmień osobę powyżej.` : "Nie wybrano jeszcze żadnego posiłku. Zaznacz przy przepisach, kto je i w które dni, a tutaj pojawi się jadłospis na tydzień."}</p>`;
+    return;
+  }
+  const byType = (a, b) => TYPE_ORDER.indexOf(a.d.c) - TYPE_ORDER.indexOf(b.d.c) || a.d.n - b.d.n;
+  const groups = [];
+  if (picks.some(x => x.days.length)) {
+    DAYS_FULL.forEach((name, i) => {
+      const list = picks.filter(x => x.days.includes(i)).sort(byType);
+      if (list.length) groups.push({ name, list, key:"d" + i });
+    });
+    const undated = picks.filter(x => !x.days.length).sort(byType);
+    if (undated.length) groups.push({ name:"Bez przypisanego dnia", list:undated, key:"x", nosum:true });
+  } else {
+    groups.push({ name:"Wybrane posiłki", list:picks.slice().sort(byType), key:"all", nosum:true });
+  }
+  body.innerHTML = groups.map(g => `<section class="mday">
+    <h3>${g.name}${g.nosum ? "" : `<span class="mday-sum">${daySum(g.list)}</span>`}</h3>
+    ${g.list.map(x => menuItemHTML(x, g.key + "-" + x.d.n)).join("")}
+  </section>`).join("");
+}
+function openMenu(){
+  renderMenu();
+  const m = $("#menuDlg");
+  if (m.showModal) m.showModal(); else m.setAttribute("open", "");
+}
+function closeMenu(){
+  const m = $("#menuDlg");
+  document.documentElement.classList.remove("print-menu");
+  if (m.close) m.close(); else m.removeAttribute("open");
+}
+function printMenu(){
+  document.querySelectorAll("#menuBody details").forEach(x => { x.open = true; });
+  document.documentElement.classList.add("print-menu");
+  window.print();
+}
+window.addEventListener("afterprint", () => document.documentElement.classList.remove("print-menu"));
 function buildMeals(){
   let html = "";
   for (const [k, label] of Object.entries(TYPES)) {
@@ -1310,6 +1446,8 @@ function renderList(){
 
   renderSummary(r);
   renderDayFilter(r);
+  $("#menuBtn").hidden = !picks.length;
+  if ($("#menuDlg").open) renderMenu();
 
   const cur = shown(r.views[L]);
   const spiceN = r.views[L].filter(v => v.it.cat === "spice").length;
@@ -1474,6 +1612,12 @@ document.addEventListener("click", e => {
     }
     case "clear": clearAll(); break;
     case "undo": undoClear(); break;
+    case "menu": openMenu(); break;
+    case "menuClose": closeMenu(); break;
+    case "menuWho": menuState.who = b.dataset.mwho; renderMenu(); break;
+    case "menuOpenAll": document.querySelectorAll("#menuBody details").forEach(x => { x.open = true; }); break;
+    case "menuCloseAll": document.querySelectorAll("#menuBody details").forEach(x => { x.open = false; }); break;
+    case "menuPrint": printMenu(); break;
   }
 });
 document.addEventListener("keydown", e => {
@@ -1954,6 +2098,7 @@ dlg.addEventListener("paste", e => {
 fillProdList();
 
 $("#whoS").textContent = PEOPLE.S.name; $("#whoM").textContent = PEOPLE.M.name;
+$(".mw-S").textContent = PEOPLE.S.name; $(".mw-M").textContent = PEOPLE.M.name;
 
 /* ---------- aplikacja na Androida ----------
    W aplikacji strona działa w WebView, a funkcje telefonu (schowek, udostępnianie,
@@ -1975,6 +2120,7 @@ function nativeFetch(url, opts){
 }
 /* przycisk wstecz na telefonie: najpierw zamyka okno dodawania i filtr dni */
 window.appBack = () => {
+  if ($("#menuDlg").open) { closeMenu(); return true; }
   if (dlg.open) { dlg.close(); return true; }
   const df = $("#dayFilter");
   if (df.open) { df.open = false; return true; }
